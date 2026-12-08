@@ -205,15 +205,16 @@
   // Buscador: encuentra por nombre del mazo (o su nota) y por cartas que lleva
   var buscar = document.getElementById("buscar"), cuantos = document.getElementById("cuantos"), nada = document.getElementById("nada");
   function filtrar() {
-    var q = plano(buscar.value.trim()), n = 0;
+    var palabras = plano(buscar.value).split(/\s+/).filter(Boolean), q = palabras.length, n = 0;
+    function tiene(clave) { return palabras.every(function (p) { return clave.indexOf(p) > -1; }); }
     fichas.forEach(function (f) {
       var cartas = [];
       f.filas.forEach(function (r) {
-        var si = q && r.clave.indexOf(q) > -1;
+        var si = q && tiene(r.clave);
         r.li.className = si ? "hit" : "";
         if (si) cartas.push(r.nombre);
       });
-      var ok = !q || f.clave.indexOf(q) > -1 || cartas.length > 0;
+      var ok = !q || tiene(f.clave) || cartas.length > 0;
       f.marco.hidden = !ok;
       f.lleva.hidden = !cartas.length;
       f.lleva.textContent = cartas.length ? "Lleva: " + cartas.slice(0, 4).join(", ") + (cartas.length > 4 ? "…" : "") : "";
