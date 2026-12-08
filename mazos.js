@@ -51,7 +51,7 @@ Cartas totales: 60
   {
     nombre: "Cinderace / Mega Rayquaza ex",
     nota: "cinderace apoya a rayquaza",
-    etapa: "",
+    etapa: "ajuste",
     lista: `
 Pokémon: 7
 1 Mega Rayquaza ex DLR 141
@@ -83,7 +83,7 @@ Cartas totales: 60
   {
     nombre: "Cinderace / Mega Zygarde ex",
     nota: "",
-    etapa: "",
+    etapa: "final",
     lista: `
 Pokémon: 2
 2 Mega Zygarde ex POR 124
