@@ -72,9 +72,9 @@
     <label for="etapa">Etiqueta <small>(opcional: qué tan avanzado está el mazo; sale junto al nombre con su estrella)</small></label>
     <select id="etapa">
       <option value="">Sin etiqueta</option>
-      <option value="prueba">Primera versión · recién armado, casi crudo</option>
-      <option value="ajuste">En ajustes · ya jugado y con cambios</option>
-      <option value="final">Versión final · lista prácticamente para servir</option>
+      <option value="prueba">Crudo · recién armado, casi sin probar</option>
+      <option value="ajuste">Cocinando · ya jugado y con cambios, todavía se mueve</option>
+      <option value="final">Listo · la lista ya está prácticamente cerrada</option>
       <option value="guardado">Guardado · a la refri tal cual, ya no lo sigo probando</option>
     </select>
     <label for="lista">Lista <small>(pégala tal cual la exporta Pokémon TCG Live)</small></label>
@@ -120,9 +120,9 @@
 
   // Etiquetas de avance del mazo: la estrella de 4 puntas se va llenando
   var ETAPAS = {
-    prueba: { texto: "PRIMERA VERSIÓN", color: "#8fd9ff", desc: "recién armado, casi crudo" },
-    ajuste: { texto: "EN AJUSTES", color: "#ff3ea5", desc: "ya jugado y con cambios, todavía se mueve" },
-    final:  { texto: "VERSIÓN FINAL", color: "#ffd61a", desc: "la lista ya está prácticamente para servir" },
+    prueba: { texto: "CRUDO", color: "#8fd9ff", desc: "recién armado, casi sin probar" },
+    ajuste: { texto: "COCINANDO", color: "#ff3ea5", desc: "ya jugado y con cambios, todavía se mueve" },
+    final:  { texto: "LISTO", color: "#ffd61a", desc: "la lista ya está prácticamente cerrada" },
     guardado: { texto: "GUARDADO", color: "#a9b1d6", desc: "a la refri tal cual, ya no lo sigo probando" }
   };
   function estrella(etapa) {
