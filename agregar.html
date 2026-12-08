@@ -28,12 +28,15 @@
   h2 { margin: 0 0 14px; font-size: 16px; letter-spacing: 3px; color: var(--oro); }
   label { display: block; margin: 14px 0 6px; font-weight: 700; letter-spacing: 1px; }
   label small { font-weight: 400; color: rgba(255,255,255,.55); letter-spacing: 0; }
-  input, textarea {
+  input, textarea, select {
     width: 100%; font: inherit; color: #fff; padding: 11px 14px; border-radius: 12px; outline: none;
     background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.18);
   }
   textarea { min-height: 260px; font-family: Consolas, "Courier New", monospace; font-size: 14px; resize: vertical; }
-  input:focus, textarea:focus { border-color: var(--oro); }
+  select option { color: #fff; background: #141a44; }
+  li svg { flex: none; }
+  li.cambiado span { color: var(--celeste); }
+  input:focus, textarea:focus, select:focus { border-color: var(--oro); }
   button {
     font: inherit; font-weight: 700; letter-spacing: 1px; cursor: pointer; border: 0; border-radius: 12px; padding: 12px 18px;
     color: var(--tinta); background: linear-gradient(#ffe66b, #ff9d1a);
@@ -50,6 +53,7 @@
   li.fuera span { text-decoration: line-through; opacity: .5; }
   ol { margin: 0 0 16px; padding-left: 22px; line-height: 1.7; color: var(--celeste); }
   ol b { color: #fff; }
+  ol li { display: list-item; padding: 2px 0; border: 0; }
   kbd { background: rgba(255,255,255,.14); border-radius: 6px; padding: 1px 7px; font-family: inherit; color: #fff; }
   #pendiente { margin: 0 0 14px; color: var(--oro); }
 </style>
@@ -60,21 +64,29 @@
   <p class="sub"><a href="./">← Volver al repertorio</a></p>
 
   <div class="caja">
-    <h2>1 · ESCRIBE EL MAZO NUEVO</h2>
+    <h2 id="titulo1">1 · ESCRIBE EL MAZO NUEVO</h2>
     <label for="nombre">Nombre del mazo</label>
     <input id="nombre" placeholder="Cinderace / Mega Zygarde ex" autocomplete="off">
     <label for="nota">Nota <small>(opcional: una línea que sale debajo del nombre, y el buscador también la lee)</small></label>
     <input id="nota" placeholder="Por ejemplo: pega duro desde el turno 2, pero sufre contra mazos de control" autocomplete="off">
+    <label for="etapa">Etiqueta <small>(opcional: qué tan avanzado está el mazo; sale junto al nombre con su estrella)</small></label>
+    <select id="etapa">
+      <option value="">Sin etiqueta</option>
+      <option value="prueba">Primera versión · recién armado, casi sin probar</option>
+      <option value="ajuste">En ajustes · ya jugado y con cambios</option>
+      <option value="final">Versión final · lista prácticamente cerrada</option>
+    </select>
     <label for="lista">Lista <small>(pégala tal cual la exporta Pokémon TCG Live)</small></label>
     <textarea id="lista" spellcheck="false" placeholder="Pokémon: 2&#10;2 Mega Zygarde ex POR 124&#10;4 Cinderace MEG 28&#10;&#10;Entrenador: ..."></textarea>
     <p id="estado"></p>
     <button id="sumar" disabled>AÑADIR AL BORRADOR</button>
+    <button id="cancelar" class="sec" hidden style="margin-left:8px;padding:12px 18px">CANCELAR EDICIÓN</button>
   </div>
 
   <div class="caja">
     <h2>2 · BORRADOR: ASÍ QUEDARÁ EL REPERTORIO</h2>
     <ul id="lista-mazos"></ul>
-    <p class="sub" style="margin:14px 0 0;font-size:14px">COPIAR COMANDO copia el mensaje para pegar en tu chat de Twitch y poner ese mazo como respuesta de !mazoactual. Úsalo con mazos que ya estén publicados.</p>
+    <p class="sub" style="margin:14px 0 0;font-size:14px">EDITAR sube el mazo al formulario de arriba para cambiarle el nombre, la nota, la etiqueta o la lista. COPIAR COMANDO copia el mensaje para pegar en tu chat de Twitch y poner ese mazo como respuesta de !mazoactual. Úsalo con mazos que ya estén publicados.</p>
   </div>
 
   <div class="caja">
@@ -105,8 +117,24 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, plan_b); else plan_b();
   }
 
+  // Etiquetas de avance del mazo: la estrella de 4 puntas se va llenando
+  var ETAPAS = {
+    prueba: { texto: "PRIMERA VERSIÓN", color: "#8fd9ff", desc: "recién armado, casi sin probar" },
+    ajuste: { texto: "EN AJUSTES", color: "#ff3ea5", desc: "ya jugado y con cambios, todavía se mueve" },
+    final:  { texto: "VERSIÓN FINAL", color: "#ffd61a", desc: "la lista ya está prácticamente cerrada" }
+  };
+  function estrella(etapa) {
+    var c = ETAPAS[etapa].color, P = "M12 1C12.9 8 16 11.1 23 12C16 12.9 12.9 16 12 23C11.1 16 8 12.9 1 12C8 11.1 11.1 8 12 1Z";
+    var relleno = etapa === "final" ? '<path d="' + P + '" fill="' + c + '"/>'
+      : etapa === "ajuste" ? '<path d="M12 1C11.1 8 8 11.1 1 12C8 12.9 11.1 16 12 23Z" fill="' + c + '"/>' : "";
+    return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' + relleno +
+      '<path d="' + P + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/></svg>';
+  }
+
+  var editando = null; // mazo que se está editando en el formulario, o null si se escribe uno nuevo
+
   // cada mazo lleva un estado: "" (ya estaba), "nuevo" o "fuera" (se va a quitar)
-  var mazos = (window.MAZOS || []).map(function (m) { return { nombre: m.nombre, nota: m.nota || "", lista: m.lista, estado: "" }; });
+  var mazos = (window.MAZOS || []).map(function (m) { return { nombre: m.nombre, nota: m.nota || "", etapa: ETAPAS[m.etapa] ? m.etapa : "", lista: m.lista, estado: "", cambiado: false }; });
 
   function contar(lista) {
     var t = { pokemon: 0, entrenador: 0, energia: 0, lineas: 0 }, actual = null;
@@ -131,7 +159,7 @@
       else { clase = "bien"; ok = true; }
     }
     if (ok && !nombre) { ok = false; msg += " · falta el nombre"; }
-    if (nombre && mazos.some(function (m) { return m.estado !== "fuera" && plano(m.nombre) === plano(nombre); })) {
+    if (nombre && mazos.some(function (m) { return m !== editando && m.estado !== "fuera" && plano(m.nombre) === plano(nombre); })) {
       ok = false; msg = "Ya hay un mazo con ese nombre; cámbialo o quita el anterior abajo."; clase = "mal";
     }
     e.textContent = msg; e.className = clase; $("sumar").disabled = !ok;
@@ -142,15 +170,27 @@
     var ul = $("lista-mazos"); ul.textContent = "";
     mazos.forEach(function (m, i) {
       var li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button");
-      li.className = m.estado;
-      s.textContent = m.nombre + (m.estado === "nuevo" ? "  (nuevo)" : m.estado === "fuera" ? "  (se quita)" : "");
+      li.className = m.estado || (m.cambiado ? "cambiado" : "");
+      if (m.etapa) { var ic = document.createElement("i"); ic.innerHTML = estrella(m.etapa); ic.title = ETAPAS[m.etapa].texto; ic.style.display = "flex"; li.appendChild(ic); }
+      s.textContent = m.nombre + (m === editando ? "  (editando arriba)" : m.estado === "nuevo" ? "  (nuevo)" : m.estado === "fuera" ? "  (se quita)" : m.cambiado ? "  (editado)" : "");
       b.className = "sec"; b.textContent = m.estado === "fuera" ? "DESHACER" : "QUITAR";
       b.onclick = function () {
+        if (m === editando) soltar();
         if (m.estado === "nuevo") mazos.splice(i, 1); else m.estado = m.estado === "fuera" ? "" : "fuera";
         pintar();
       };
       li.appendChild(s);
       if (m.estado !== "fuera") {
+        var ed = document.createElement("button");
+        ed.className = "sec"; ed.textContent = "EDITAR";
+        ed.onclick = function () {
+          editando = m;
+          $("nombre").value = m.nombre; $("nota").value = m.nota; $("etapa").value = m.etapa; $("lista").value = m.lista.trim();
+          $("titulo1").textContent = "1 · EDITANDO: " + m.nombre.toUpperCase();
+          $("sumar").textContent = "GUARDAR CAMBIOS EN EL BORRADOR"; $("cancelar").hidden = false;
+          pintar(); window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        li.appendChild(ed);
         // comando para pegar en el chat de Twitch: cambia lo que responde !mazoactual
         var c = document.createElement("button");
         c.className = "sec"; c.textContent = "COPIAR COMANDO"; c.title = "Para pegar en tu chat: pone este mazo como !mazoactual";
@@ -163,18 +203,31 @@
       li.appendChild(b); ul.appendChild(li);
     });
     if (!mazos.length) ul.textContent = "Todavía no hay mazos.";
-    var nuevos = mazos.filter(function (m) { return m.estado === "nuevo"; }).length, fuera = mazos.filter(function (m) { return m.estado === "fuera"; }).length;
-    $("guardar").disabled = !(nuevos || fuera);
-    $("pendiente").textContent = (nuevos || fuera)
-      ? "Cambios sin guardar: " + [nuevos ? nuevos + " mazo(s) nuevo(s)" : "", fuera ? fuera + " por quitar" : ""].filter(Boolean).join(" y ") + "."
+    var nuevos = mazos.filter(function (m) { return m.estado === "nuevo"; }).length, fuera = mazos.filter(function (m) { return m.estado === "fuera"; }).length,
+      editados = mazos.filter(function (m) { return m.estado === "" && m.cambiado; }).length;
+    $("guardar").disabled = !(nuevos || fuera || editados);
+    $("pendiente").textContent = (nuevos || fuera || editados)
+      ? "Cambios sin guardar: " + [nuevos ? nuevos + " mazo(s) nuevo(s)" : "", editados ? editados + " editado(s)" : "", fuera ? fuera + " por quitar" : ""].filter(Boolean).join(" y ") + "."
       : "Todavía no hay cambios que guardar.";
     revisar();
   }
 
+  // deja el formulario vacío y listo para un mazo nuevo
+  function soltar() {
+    editando = null;
+    $("nombre").value = $("nota").value = $("lista").value = $("etapa").value = "";
+    $("titulo1").textContent = "1 · ESCRIBE EL MAZO NUEVO"; $("sumar").textContent = "AÑADIR AL BORRADOR"; $("cancelar").hidden = true;
+  }
+  $("cancelar").onclick = function () { soltar(); pintar(); };
+
   $("sumar").onclick = function () {
-    mazos.unshift({ nombre: $("nombre").value.trim(), nota: $("nota").value.trim(), lista: "\n" + $("lista").value.trim() + "\n", estado: "nuevo" });
-    $("nombre").value = $("nota").value = $("lista").value = "";
-    pintar();
+    var datos = { nombre: $("nombre").value.trim(), nota: $("nota").value.trim(), etapa: $("etapa").value, lista: "\n" + $("lista").value.trim() + "\n" };
+    if (editando) {
+      editando.nombre = datos.nombre; editando.nota = datos.nota; editando.etapa = datos.etapa; editando.lista = datos.lista; editando.cambiado = true;
+    } else {
+      datos.estado = "nuevo"; datos.cambiado = false; mazos.unshift(datos);
+    }
+    soltar(); pintar();
   };
 
   // Arma el texto completo de mazos.js
@@ -187,7 +240,7 @@
     var bloques = mazos.filter(function (m) { return m.estado !== "fuera"; }).map(function (m) {
       var lista = "\n" + m.lista.trim() + "\n";
       lista = lista.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
-      return "  {\n    nombre: " + JSON.stringify(m.nombre) + ",\n    nota: " + JSON.stringify(m.nota) + ",\n    lista: `" + lista + "`\n  }";
+      return "  {\n    nombre: " + JSON.stringify(m.nombre) + ",\n    nota: " + JSON.stringify(m.nota) + ",\n    etapa: " + JSON.stringify(m.etapa || "") + ",\n    lista: `" + lista + "`\n  }";
     });
     return cab + "var MAZOS = [\n\n" + bloques.join(",\n\n") + "\n\n];\n";
   }
