@@ -106,7 +106,7 @@
   <div class="leyenda" id="leyenda" hidden></div>
   <div id="mazos"></div>
   <p id="nada" hidden>Ningún mazo lleva eso todavía.</p>
-  <footer>Listas en formato de Pokémon TCG Live · se copian y se importan directo en el juego · <a href="agregar.html">Agregar mazo</a></footer>
+  <footer>Listas en formato de Pokémon TCG Live · se copian y se importan directo en el juego<span id="dueno" hidden> · <a href="agregar.html">Agregar mazo</a></span></footer>
 </main>
 
 <!-- el ?numero evita que el navegador muestre una copia vieja de mazos.js después de agregar un mazo -->
@@ -261,6 +261,9 @@
     nada.hidden = n > 0;
   }
   buscar.addEventListener("input", filtrar); filtrar();
+
+  // El enlace "Agregar mazo" solo se muestra en el navegador del dueño (el que ya abrió agregar.html alguna vez)
+  try { if (localStorage.getItem("repertorio-dueno")) document.getElementById("dueno").hidden = false; } catch (e) {}
 
   // Si se entra con el enlace de un mazo, se abre ese
   function abrir() {

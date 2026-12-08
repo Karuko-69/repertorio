@@ -104,6 +104,8 @@
 
 <script>document.write('<script src="mazos.js?' + Date.now() + '"><\/script>');</script>
 <script>
+  // marca este navegador como el del dueño: así el repertorio le muestra el enlace "Agregar mazo" solo a él
+  try { localStorage.setItem("repertorio-dueno", "1"); } catch (e) {}
   var EDITAR = "https://github.com/Karuko-69/repertorio/edit/main/mazos.js";
   var $ = function (id) { return document.getElementById(id); };
   function plano(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
