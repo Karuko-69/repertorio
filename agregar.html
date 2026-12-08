@@ -74,6 +74,7 @@
   <div class="caja">
     <h2>2 · BORRADOR: ASÍ QUEDARÁ EL REPERTORIO</h2>
     <ul id="lista-mazos"></ul>
+    <p class="sub" style="margin:14px 0 0;font-size:14px">COPIAR COMANDO copia el mensaje para pegar en tu chat de Twitch y poner ese mazo como respuesta de !mazoactual. Úsalo con mazos que ya estén publicados.</p>
   </div>
 
   <div class="caja">
@@ -93,6 +94,16 @@
   var EDITAR = "https://github.com/Karuko-69/repertorio/edit/main/mazos.js";
   var $ = function (id) { return document.getElementById(id); };
   function plano(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  var SITIO = "https://karuko-69.github.io/repertorio/";
+  function slug(s) { return plano(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function copiarTexto(texto, listo) {
+    function plan_b() {
+      var t = document.createElement("textarea"); t.value = texto; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); listo();
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, plan_b); else plan_b();
+  }
 
   // cada mazo lleva un estado: "" (ya estaba), "nuevo" o "fuera" (se va a quitar)
   var mazos = (window.MAZOS || []).map(function (m) { return { nombre: m.nombre, nota: m.nota || "", lista: m.lista, estado: "" }; });
@@ -138,7 +149,18 @@
         if (m.estado === "nuevo") mazos.splice(i, 1); else m.estado = m.estado === "fuera" ? "" : "fuera";
         pintar();
       };
-      li.appendChild(s); li.appendChild(b); ul.appendChild(li);
+      li.appendChild(s);
+      if (m.estado !== "fuera") {
+        // comando para pegar en el chat de Twitch: cambia lo que responde !mazoactual
+        var c = document.createElement("button");
+        c.className = "sec"; c.textContent = "COPIAR COMANDO"; c.title = "Para pegar en tu chat: pone este mazo como !mazoactual";
+        c.onclick = function () {
+          var texto = "!command edit mazoactual Hoy toca " + m.nombre + ": " + SITIO + "#" + slug(m.nombre);
+          copiarTexto(texto, function () { c.textContent = "¡COPIADO!"; setTimeout(function () { c.textContent = "COPIAR COMANDO"; }, 1600); });
+        };
+        li.appendChild(c);
+      }
+      li.appendChild(b); ul.appendChild(li);
     });
     if (!mazos.length) ul.textContent = "Todavía no hay mazos.";
     var nuevos = mazos.filter(function (m) { return m.estado === "nuevo"; }).length, fuera = mazos.filter(function (m) { return m.estado === "fuera"; }).length;
