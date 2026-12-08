@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agregar mazo · Repertorio</title>
+<link rel="icon" href="logo.png">
+<!--
+  Formulario para agregar o quitar mazos sin tocar código.
+  Arma el archivo mazos.js completo, lo copia y abre GitHub para pegarlo y guardarlo.
+  Cualquiera puede abrir esta página, pero solo quien tenga la sesión de GitHub del dueño puede guardar cambios.
+-->
+<style>
+  :root { --oro: #ffd61a; --rosa: #ff3ea5; --azul: #19c8ff; --tinta: #0c1030; --celeste: #8fd9ff; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #fff;
+    font-family: Bahnschrift, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #0a0e22 0%, #141a44 55%, #220f33 100%) fixed;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { margin: 0 0 6px; font-size: clamp(30px, 7vw, 46px); font-style: italic; letter-spacing: 2px; }
+  h1 span { color: var(--oro); }
+  a { color: var(--oro); font-weight: 700; text-decoration: none; }
+  .sub { margin: 0 0 24px; color: var(--celeste); }
+  .caja { background: #0d1130; border: 2px solid rgba(255,255,255,.14); border-radius: 18px; padding: 20px; margin-bottom: 20px; }
+  h2 { margin: 0 0 14px; font-size: 16px; letter-spacing: 3px; color: var(--oro); }
+  label { display: block; margin: 14px 0 6px; font-weight: 700; letter-spacing: 1px; }
+  label small { font-weight: 400; color: rgba(255,255,255,.55); letter-spacing: 0; }
+  input, textarea {
+    width: 100%; font: inherit; color: #fff; padding: 11px 14px; border-radius: 12px; outline: none;
+    background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.18);
+  }
+  textarea { min-height: 260px; font-family: Consolas, "Courier New", monospace; font-size: 14px; resize: vertical; }
+  input:focus, textarea:focus { border-color: var(--oro); }
+  button {
+    font: inherit; font-weight: 700; letter-spacing: 1px; cursor: pointer; border: 0; border-radius: 12px; padding: 12px 18px;
+    color: var(--tinta); background: linear-gradient(#ffe66b, #ff9d1a);
+  }
+  button.sec { color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); padding: 7px 12px; font-size: 13px; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  #estado { margin: 12px 0 0; font-size: 15px; min-height: 22px; color: var(--celeste); }
+  #estado.mal { color: #ffb3d9; }
+  #estado.bien { color: #9df09a; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  li span { flex: 1; }
+  li.nuevo span { color: var(--oro); }
+  li.fuera span { text-decoration: line-through; opacity: .5; }
+  ol { margin: 0 0 16px; padding-left: 22px; line-height: 1.7; color: var(--celeste); }
+  ol b { color: #fff; }
+  kbd { background: rgba(255,255,255,.14); border-radius: 6px; padding: 1px 7px; font-family: inherit; color: #fff; }
+  #pendiente { margin: 0 0 14px; color: var(--oro); }
+</style>
+</head>
+<body>
+<main>
+  <h1>AGREGAR <span>MAZO</span></h1>
+  <p class="sub"><a href="./">← Volver al repertorio</a></p>
+
+  <div class="caja">
+    <h2>1 · EL MAZO NUEVO</h2>
+    <label for="nombre">Nombre del mazo</label>
+    <input id="nombre" placeholder="Cinderace / Mega Zygarde ex" autocomplete="off">
+    <label for="nota">Nota <small>(opcional: una línea que sale debajo del nombre, y el buscador también la lee)</small></label>
+    <input id="nota" placeholder="Por ejemplo: pega duro desde el turno 2, pero sufre contra mazos de control" autocomplete="off">
+    <label for="lista">Lista <small>(pégala tal cual la exporta Pokémon TCG Live)</small></label>
+    <textarea id="lista" spellcheck="false" placeholder="Pokémon: 2&#10;2 Mega Zygarde ex POR 124&#10;4 Cinderace MEG 28&#10;&#10;Entrenador: ..."></textarea>
+    <p id="estado"></p>
+    <button id="sumar" disabled>AÑADIR AL REPERTORIO</button>
+  </div>
+
+  <div class="caja">
+    <h2>2 · CÓMO QUEDA EL REPERTORIO</h2>
+    <ul id="lista-mazos"></ul>
+  </div>
+
+  <div class="caja">
+    <h2>3 · GUARDAR EN GITHUB</h2>
+    <p id="pendiente">Todavía no hay cambios que guardar.</p>
+    <ol>
+      <li>Dale al botón de abajo: copia el repertorio nuevo y abre GitHub en otra pestaña.</li>
+      <li>En GitHub haz clic dentro del texto, luego <kbd>Ctrl</kbd>+<kbd>A</kbd> y <kbd>Ctrl</kbd>+<kbd>V</kbd> para reemplazar todo.</li>
+      <li>Botón verde <b>Commit changes</b>, y otra vez <b>Commit changes</b>. En uno o dos minutos sale en la página.</li>
+    </ol>
+    <button id="guardar" disabled>COPIAR Y ABRIR GITHUB</button>
+  </div>
+</main>
+
+<script>document.write('<script src="mazos.js?' + Date.now() + '"><\/script>');</script>
+<script>
+  var EDITAR = "https://github.com/Karuko-69/repertorio/edit/main/mazos.js";
+  var $ = function (id) { return document.getElementById(id); };
+  function plano(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  // cada mazo lleva un estado: "" (ya estaba), "nuevo" o "fuera" (se va a quitar)
+  var mazos = (window.MAZOS || []).map(function (m) { return { nombre: m.nombre, nota: m.nota || "", lista: m.lista, estado: "" }; });
+
+  function contar(lista) {
+    var t = { pokemon: 0, entrenador: 0, energia: 0, lineas: 0 }, actual = null;
+    lista.split(/\r?\n/).forEach(function (l) {
+      l = l.trim();
+      var cab = plano(l).match(/^(pokemon|entrenador|trainer|energia|energy)\s*:/);
+      if (cab) { actual = cab[1][0] === "p" ? "pokemon" : cab[1].indexOf("energ") === 0 ? "energia" : "entrenador"; return; }
+      var m = l.match(/^(\d+)\s+\S/);
+      if (m && actual) { t[actual] += +m[1]; t.lineas++; }
+    });
+    t.total = t.pokemon + t.entrenador + t.energia;
+    return t;
+  }
+
+  function revisar() {
+    var nombre = $("nombre").value.trim(), lista = $("lista").value.trim(), e = $("estado"), ok = false, msg = "", clase = "";
+    if (lista) {
+      var c = contar(lista);
+      msg = "Pokémon " + c.pokemon + " · Entrenador " + c.entrenador + " · Energía " + c.energia + " · " + c.total + " cartas";
+      if (!c.lineas) { msg = "No reconozco la lista: tiene que traer los títulos Pokémon:, Entrenador: y Energía:"; clase = "mal"; }
+      else if (c.total !== 60) { msg += " (ojo: no suma 60, pero igual se puede añadir)"; clase = "mal"; ok = true; }
+      else { clase = "bien"; ok = true; }
+    }
+    if (ok && !nombre) { ok = false; msg += " · falta el nombre"; }
+    if (nombre && mazos.some(function (m) { return m.estado !== "fuera" && plano(m.nombre) === plano(nombre); })) {
+      ok = false; msg = "Ya hay un mazo con ese nombre; cámbialo o quita el anterior abajo."; clase = "mal";
+    }
+    e.textContent = msg; e.className = clase; $("sumar").disabled = !ok;
+  }
+  ["nombre", "nota", "lista"].forEach(function (id) { $(id).addEventListener("input", revisar); });
+
+  function pintar() {
+    var ul = $("lista-mazos"); ul.textContent = "";
+    mazos.forEach(function (m, i) {
+      var li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button");
+      li.className = m.estado;
+      s.textContent = m.nombre + (m.estado === "nuevo" ? "  (nuevo)" : m.estado === "fuera" ? "  (se quita)" : "");
+      b.className = "sec"; b.textContent = m.estado === "fuera" ? "DESHACER" : "QUITAR";
+      b.onclick = function () {
+        if (m.estado === "nuevo") mazos.splice(i, 1); else m.estado = m.estado === "fuera" ? "" : "fuera";
+        pintar();
+      };
+      li.appendChild(s); li.appendChild(b); ul.appendChild(li);
+    });
+    if (!mazos.length) ul.textContent = "Todavía no hay mazos.";
+    var nuevos = mazos.filter(function (m) { return m.estado === "nuevo"; }).length, fuera = mazos.filter(function (m) { return m.estado === "fuera"; }).length;
+    $("guardar").disabled = !(nuevos || fuera);
+    $("pendiente").textContent = (nuevos || fuera)
+      ? "Cambios sin guardar: " + [nuevos ? nuevos + " mazo(s) nuevo(s)" : "", fuera ? fuera + " por quitar" : ""].filter(Boolean).join(" y ") + "."
+      : "Todavía no hay cambios que guardar.";
+    revisar();
+  }
+
+  $("sumar").onclick = function () {
+    mazos.unshift({ nombre: $("nombre").value.trim(), nota: $("nota").value.trim(), lista: "\n" + $("lista").value.trim() + "\n", estado: "nuevo" });
+    $("nombre").value = $("nota").value = $("lista").value = "";
+    pintar();
+  };
+
+  // Arma el texto completo de mazos.js
+  function archivo() {
+    var cab = "// REPERTORIO DE MAZOS\n" +
+      "// Lo más fácil es no tocar este archivo a mano: usa la página agregar.html del repertorio\n" +
+      "// (enlace \"Agregar mazo\" al pie de la página), que arma este texto sola.\n" +
+      "// A mano: cada mazo es un bloque { ... } separado por comas; el primero sale primero.\n" +
+      "// La lista es el texto tal cual lo exporta Pokémon TCG Live, entre comillas invertidas ` `.\n\n";
+    var bloques = mazos.filter(function (m) { return m.estado !== "fuera"; }).map(function (m) {
+      var lista = "\n" + m.lista.trim() + "\n";
+      lista = lista.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
+      return "  {\n    nombre: " + JSON.stringify(m.nombre) + ",\n    nota: " + JSON.stringify(m.nota) + ",\n    lista: `" + lista + "`\n  }";
+    });
+    return cab + "var MAZOS = [\n\n" + bloques.join(",\n\n") + "\n\n];\n";
+  }
+
+  $("guardar").onclick = function () {
+    var texto = archivo(), b = $("guardar");
+    function listo() { b.textContent = "¡COPIADO! ABRIENDO GITHUB…"; window.open(EDITAR, "_blank"); setTimeout(function () { b.textContent = "COPIAR Y ABRIR GITHUB"; }, 3000); }
+    function plan_b() {
+      var t = document.createElement("textarea"); t.value = texto; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); listo();
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, plan_b); else plan_b();
+  };
+
+  pintar();
+</script>
+</body>
+</html>

@@ -6,8 +6,9 @@
 <title>Repertorio de mazos · karuko_69</title>
 <link rel="icon" href="logo.png">
 <!--
-  Página del repertorio de mazos. Los mazos están en mazos.js: ahí se agregan o quitan.
-  Cada mazo tiene su enlace directo (botón "Enlace"), para ponerlo en el panel de Twitch.
+  Página del repertorio de mazos. Los mazos están en mazos.js.
+  Para agregar o quitar mazos sin tocar código: agregar.html (enlace "Agregar mazo" al pie de la página).
+  Cada mazo tiene su enlace directo (botón "Enlace a este mazo"), para ponerlo en el panel de Twitch.
 -->
 <style>
   :root { --oro: #ffd61a; --rosa: #ff3ea5; --azul: #19c8ff; --tinta: #0c1030; --celeste: #8fd9ff; }
@@ -24,40 +25,44 @@
   }
   main { position: relative; max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
 
-  header { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
   header img { width: 84px; height: 84px; border-radius: 50%; flex: none; }
   h1 { margin: 0; font-size: clamp(34px, 8vw, 58px); font-style: italic; letter-spacing: 2px; line-height: 1; }
   h1 span { background: linear-gradient(#ffe66b, #ff9d1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
   header p { margin: 8px 0 0; color: var(--celeste); font-size: 17px; letter-spacing: 1px; }
-  header a { color: var(--oro); text-decoration: none; font-weight: 700; }
-  header a:hover { text-decoration: underline; }
+  a { color: var(--oro); text-decoration: none; font-weight: 700; }
+  a:hover { text-decoration: underline; }
 
-  nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
-  nav a {
-    color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 14px;
-    border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+  .buscador { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  .buscador input {
+    flex: 1 1 280px; font: inherit; font-size: 18px; color: #fff; padding: 13px 18px; border-radius: 14px;
+    background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.18); outline: none;
   }
-  nav a:hover { border-color: var(--oro); color: var(--oro); }
+  .buscador input::placeholder { color: rgba(255,255,255,.45); }
+  .buscador input:focus { border-color: var(--oro); }
+  .buscador span { color: var(--celeste); font-size: 15px; letter-spacing: 1px; }
+  #nada { color: var(--celeste); font-size: 18px; padding: 20px 4px; }
 
   /* tarjeta de mazo: borde degradado como los marcos del canal */
   .marco {
-    margin-bottom: 20px; border-radius: 22px; padding: 4px; scroll-margin-top: 16px;
+    margin-bottom: 14px; border-radius: 22px; padding: 4px; scroll-margin-top: 16px;
     background: linear-gradient(135deg, var(--oro), var(--rosa) 50%, var(--azul));
   }
   .caja { background: #0d1130; border-radius: 18px; display: block; }
   summary {
-    list-style: none; cursor: pointer; padding: 18px 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    list-style: none; cursor: pointer; padding: 16px 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   }
   summary::-webkit-details-marker { display: none; }
   summary::before { content: "▸"; color: var(--oro); font-size: 22px; transition: transform .15s; }
   details[open] summary::before { transform: rotate(90deg); }
-  summary h2 { margin: 0; font-size: clamp(22px, 5vw, 32px); font-style: italic; letter-spacing: 1px; flex: 1 1 240px; }
+  summary h2 { margin: 0; font-size: clamp(21px, 5vw, 30px); font-style: italic; letter-spacing: 1px; flex: 1 1 240px; }
   .cuenta { display: flex; gap: 8px; flex-wrap: wrap; }
   .cuenta span { font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--celeste); }
   .cuenta span.mal { background: rgba(255,62,165,.25); color: #ffb3d9; }
+  .lleva { flex: 1 1 100%; margin: -4px 0 0 36px; font-size: 14px; color: var(--oro); }
 
   .cuerpo { padding: 0 22px 22px; }
-  .nota { margin: 0 0 16px; color: var(--celeste); font-size: 16px; }
+  .nota { margin: 0 0 16px; color: var(--celeste); font-size: 16px; line-height: 1.4; }
   .botones { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
   button {
     font: inherit; font-weight: 700; letter-spacing: 1px; cursor: pointer; border: 0; border-radius: 12px; padding: 11px 18px;
@@ -72,9 +77,11 @@
   ul { list-style: none; margin: 0; padding: 0; }
   li { display: flex; gap: 10px; padding: 5px 0; font-size: 16px; border-bottom: 1px solid rgba(255,255,255,.06); }
   li b { flex: none; width: 26px; text-align: right; color: var(--celeste); }
+  li.hit > span { color: var(--oro); }
   .tipo { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; color: var(--tinta); background: var(--oro); }
 
   footer { margin-top: 34px; text-align: center; color: rgba(255,255,255,.45); font-size: 13px; }
+  footer a { color: rgba(255,255,255,.45); font-weight: 400; }
   @media (max-width: 520px) { header img { width: 62px; height: 62px; } summary, .cuerpo { padding-left: 16px; padding-right: 16px; } }
 </style>
 </head>
@@ -87,9 +94,13 @@
       <p>Los mazos que cocina <a href="https://www.twitch.tv/karuko_69">karuko_69</a> en Pokémon TCG Live</p>
     </div>
   </header>
-  <nav id="indice"></nav>
+  <div class="buscador">
+    <input id="buscar" type="search" placeholder="Busca un mazo o una carta…" autocomplete="off">
+    <span id="cuantos"></span>
+  </div>
   <div id="mazos"></div>
-  <footer>Listas en formato de Pokémon TCG Live · se copian y se importan directo en el juego</footer>
+  <p id="nada" hidden>Ningún mazo lleva eso todavía.</p>
+  <footer>Listas en formato de Pokémon TCG Live · se copian y se importan directo en el juego · <a href="agregar.html">Agregar mazo</a></footer>
 </main>
 
 <!-- el ?numero evita que el navegador muestre una copia vieja de mazos.js después de agregar un mazo -->
@@ -104,9 +115,9 @@
     if (texto != null) e.textContent = texto;
     return e;
   }
-  function slug(s) {
-    return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  }
+  // minúsculas y sin tildes, para comparar ("pokemon" encuentra "Pokémon")
+  function plano(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function slug(s) { return plano(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 
   // Lee el texto exportado por TCG Live y lo separa en Pokémon / Entrenador / Energía.
   // Las copias de una misma carta en distintas ediciones se suman en una sola línea.
@@ -115,8 +126,8 @@
     lista.split(/\r?\n/).forEach(function (linea) {
       linea = linea.trim();
       if (!linea) return;
-      var cab = linea.match(/^(Pok[eé]mon|Entrenador|Trainer|Energ[ií]a|Energy)\s*:/i);
-      if (cab) { var c = cab[1].toLowerCase(); actual = c[0] === "p" ? "pokemon" : (c[1] === "n" && c[2] === "e") ? "energia" : c.indexOf("energ") === 0 ? "energia" : "entrenador"; return; }
+      var cab = plano(linea).match(/^(pokemon|entrenador|trainer|energia|energy)\s*:/);
+      if (cab) { actual = cab[1][0] === "p" ? "pokemon" : cab[1].indexOf("energ") === 0 ? "energia" : "entrenador"; return; }
       var m = linea.match(/^(\d+)\s+(.+?)(?:\s+[A-Za-z0-9-]+\s+[A-Za-z]*\d+[A-Za-z]*)?$/);
       if (!m || !actual) return;
       var n = +m[1], nombre = m[2], ya = sec[actual].filter(function (x) { return x.nombre === nombre; })[0];
@@ -125,6 +136,8 @@
     return sec;
   }
   function suma(a) { return a.reduce(function (t, x) { return t + x.n; }, 0); }
+  function energia(nombre) { var e = nombre.match(/^Basic \{(\w)\} Energy$/); return e && TIPOS[e[1]] ? e[1] : null; }
+  function visible(nombre) { var e = energia(nombre); return e ? "Energía básica " + TIPOS[e] : nombre; }
 
   function copiar(texto, boton, listo) {
     var antes = boton.textContent;
@@ -136,39 +149,41 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, plan_b); else plan_b();
   }
 
-  function columna(titulo, cartas) {
+  function columna(titulo, cartas, filas) {
     var d = crear("div"), h = crear("h3");
     h.appendChild(crear("span", null, titulo)); h.appendChild(crear("span", null, suma(cartas)));
     d.appendChild(h);
     var ul = crear("ul");
     cartas.forEach(function (c) {
       var li = crear("li"); li.appendChild(crear("b", null, c.n));
-      var e = c.nombre.match(/^Basic \{(\w)\} Energy$/), s = crear("span");
-      if (e && TIPOS[e[1]]) {
+      var e = energia(c.nombre), s = crear("span");
+      if (e) {
         s.textContent = "Energía básica";
-        var t = crear("span", "tipo", TIPOS[e[1]]); t.style.background = COLORES[e[1]]; s.appendChild(t);
+        var t = crear("span", "tipo", TIPOS[e]); t.style.background = COLORES[e]; s.appendChild(t);
       } else s.textContent = c.nombre;
       li.appendChild(s); ul.appendChild(li);
+      filas.push({ li: li, clave: plano(visible(c.nombre)), nombre: visible(c.nombre) });
     });
     d.appendChild(ul);
     return d;
   }
 
-  var indice = document.getElementById("indice"), cont = document.getElementById("mazos");
-  MAZOS.forEach(function (mz, i) {
-    var id = slug(mz.nombre), s = leer(mz.lista), total = suma(s.pokemon) + suma(s.entrenador) + suma(s.energia);
-
-    var a = crear("a", null, mz.nombre); a.href = "#" + id; indice.appendChild(a);
+  var cont = document.getElementById("mazos"), fichas = [];
+  MAZOS.forEach(function (mz) {
+    var id = slug(mz.nombre), s = leer(mz.lista), total = suma(s.pokemon) + suma(s.entrenador) + suma(s.energia), filas = [];
 
     var marco = crear("div", "marco"); marco.id = id;
-    var caja = crear("details", "caja"), sum = crear("summary"); if (i === 0) caja.open = true;
+    var caja = crear("details", "caja"), sum = crear("summary");
+    if (MAZOS.length === 1) caja.open = true;
     sum.appendChild(crear("h2", null, mz.nombre));
     var cu = crear("div", "cuenta");
     cu.appendChild(crear("span", null, "POKÉMON " + suma(s.pokemon)));
     cu.appendChild(crear("span", null, "ENTRENADOR " + suma(s.entrenador)));
     cu.appendChild(crear("span", null, "ENERGÍA " + suma(s.energia)));
     cu.appendChild(crear("span", total === 60 ? null : "mal", total + " CARTAS"));
-    sum.appendChild(cu); caja.appendChild(sum);
+    sum.appendChild(cu);
+    var lleva = crear("div", "lleva"); lleva.hidden = true; sum.appendChild(lleva);
+    caja.appendChild(sum);
 
     var cuerpo = crear("div", "cuerpo");
     if (mz.nota) cuerpo.appendChild(crear("p", "nota", mz.nota));
@@ -176,16 +191,38 @@
     var b1 = crear("button", null, "COPIAR LISTA");
     b1.onclick = function () { copiar(mz.lista.trim(), b1, "¡COPIADA!"); };
     var b2 = crear("button", "sec", "ENLACE A ESTE MAZO");
-    b2.onclick = function () { copiar(location.href.split("#")[0] + "#" + id, b2, "¡ENLACE COPIADO!"); };
+    b2.onclick = function () { copiar(location.href.split(/[?#]/)[0] + "#" + id, b2, "¡ENLACE COPIADO!"); };
     bots.appendChild(b1); bots.appendChild(b2); cuerpo.appendChild(bots);
     cuerpo.appendChild(crear("p", "ayuda", "En TCG Live: Mazos → Nuevo mazo → Importar, con la lista ya copiada."));
     var cols = crear("div", "columnas");
-    cols.appendChild(columna("POKÉMON", s.pokemon));
-    cols.appendChild(columna("ENTRENADOR", s.entrenador));
-    cols.appendChild(columna("ENERGÍA", s.energia));
+    cols.appendChild(columna("POKÉMON", s.pokemon, filas));
+    cols.appendChild(columna("ENTRENADOR", s.entrenador, filas));
+    cols.appendChild(columna("ENERGÍA", s.energia, filas));
     cuerpo.appendChild(cols); caja.appendChild(cuerpo); marco.appendChild(caja); cont.appendChild(marco);
+    fichas.push({ marco: marco, lleva: lleva, filas: filas, clave: plano(mz.nombre + " " + (mz.nota || "")) });
   });
-  if (MAZOS.length < 2) indice.style.display = "none";
+
+  // Buscador: encuentra por nombre del mazo (o su nota) y por cartas que lleva
+  var buscar = document.getElementById("buscar"), cuantos = document.getElementById("cuantos"), nada = document.getElementById("nada");
+  function filtrar() {
+    var q = plano(buscar.value.trim()), n = 0;
+    fichas.forEach(function (f) {
+      var cartas = [];
+      f.filas.forEach(function (r) {
+        var si = q && r.clave.indexOf(q) > -1;
+        r.li.className = si ? "hit" : "";
+        if (si) cartas.push(r.nombre);
+      });
+      var ok = !q || f.clave.indexOf(q) > -1 || cartas.length > 0;
+      f.marco.hidden = !ok;
+      f.lleva.hidden = !cartas.length;
+      f.lleva.textContent = cartas.length ? "Lleva: " + cartas.slice(0, 4).join(", ") + (cartas.length > 4 ? "…" : "") : "";
+      if (ok) n++;
+    });
+    cuantos.textContent = q ? n + " de " + fichas.length + " mazos" : fichas.length + (fichas.length === 1 ? " mazo" : " mazos");
+    nada.hidden = n > 0;
+  }
+  buscar.addEventListener("input", filtrar); filtrar();
 
   // Si se entra con el enlace de un mazo, se abre ese
   function abrir() {
