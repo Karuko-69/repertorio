@@ -8,7 +8,7 @@ var MAZOS = [
 
   {
     nombre: "Cinderace / Mega Rayquaza ex",
-    nota: "",
+    nota: "cinderace apoya a rayquaza",
     lista: `
 Pokémon: 7
 1 Mega Rayquaza ex DLR 141
