@@ -7,6 +7,37 @@
 var MAZOS = [
 
   {
+    nombre: "Cinderace / Mega Rayquaza ex",
+    nota: "",
+    lista: `
+Pokémon: 7
+1 Mega Rayquaza ex DLR 141
+2 Mega Rayquaza ex DLR 138
+2 Spoink MEG 62
+1 Spoink MEG 62
+1 Meowth ex POR 121
+3 Grumpig MEG 63
+4 Cinderace MEG 28
+
+Entrenador: 8
+4 Ultra Ball ASC 264
+1 Boss's Orders LOR-TG 24
+4 Dawn PFL 129
+3 Strange Timepiece MEG 128
+1 Hero's Cape TEF 152
+1 Academy at Night SFA 54
+4 Poké Pad POR 113
+4 Lillie's Determination MEG 184
+
+Energía: 2
+12 Basic {L} Energy MEE 4
+12 Basic {R} Energy MEE 2
+
+Cartas totales: 60
+`
+  },
+  
+  {
     nombre: "Cinderace / Mega Zygarde ex",
     nota: "",
     lista: `
