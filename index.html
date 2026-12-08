@@ -92,7 +92,8 @@
   <footer>Listas en formato de Pokémon TCG Live · se copian y se importan directo en el juego</footer>
 </main>
 
-<script src="mazos.js"></script>
+<!-- el ?numero evita que el navegador muestre una copia vieja de mazos.js después de agregar un mazo -->
+<script>document.write('<script src="mazos.js?' + Date.now() + '"><\/script>');</script>
 <script>
   var TIPOS = { G: "Planta", R: "Fuego", W: "Agua", L: "Rayo", P: "Psíquica", F: "Lucha", D: "Oscura", M: "Metálica" };
   var COLORES = { G: "#7ddc5a", R: "#ff7a45", W: "#4fb8ff", L: "#ffd61a", P: "#c58bff", F: "#e39a55", D: "#7f8aa8", M: "#c3ccd8" };
