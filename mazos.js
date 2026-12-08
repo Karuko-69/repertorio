@@ -9,6 +9,7 @@ var MAZOS = [
   {
     nombre: "Mega Zeraora ex / Mega Heracross ex",
     nota: "",
+    etapa: "prueba",
     lista: `
 Pokémon: 3
 2 Mega Heracross ex PFL 108
@@ -50,6 +51,7 @@ Cartas totales: 60
   {
     nombre: "Cinderace / Mega Rayquaza ex",
     nota: "cinderace apoya a rayquaza",
+    etapa: "",
     lista: `
 Pokémon: 7
 1 Mega Rayquaza ex DLR 141
@@ -81,6 +83,7 @@ Cartas totales: 60
   {
     nombre: "Cinderace / Mega Zygarde ex",
     nota: "",
+    etapa: "",
     lista: `
 Pokémon: 2
 2 Mega Zygarde ex POR 124
