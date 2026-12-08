@@ -55,11 +55,11 @@
   summary::-webkit-details-marker { display: none; }
   summary::before { content: "▸"; color: var(--oro); font-size: 22px; transition: transform .15s; }
   details[open] summary::before { transform: rotate(90deg); }
-  summary h2 { margin: 0; font-size: clamp(21px, 5vw, 30px); font-style: italic; letter-spacing: 1px; flex: 1 1 240px; }
-  .cuenta { display: flex; gap: 8px; flex-wrap: wrap; }
+  summary h2 { margin: 0; font-size: clamp(21px, 5vw, 30px); font-style: italic; letter-spacing: 1px; flex: 1 1 calc(100% - 40px); }
+  .cuenta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1 1 100%; margin-left: 36px; }
   .cuenta span { font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--celeste); }
   .cuenta span.mal { background: rgba(255,62,165,.25); color: #ffb3d9; }
-  .etapa { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px 4px 7px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; }
+  .etapa { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 3px 10px 3px 7px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; }
   .etapa svg { flex: none; }
   .leyenda { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; margin: -8px 0 22px; font-size: 13px; color: rgba(255,255,255,.6); }
   .leyenda > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -117,16 +117,17 @@
 
   // Etiquetas de avance del mazo: la estrella de 4 puntas se va llenando
   var ETAPAS = {
-    prueba: { texto: "PRIMERA VERSIÓN", color: "#8fd9ff", desc: "recién armado, casi sin probar" },
+    prueba: { texto: "PRIMERA VERSIÓN", color: "#8fd9ff", desc: "recién armado, casi crudo" },
     ajuste: { texto: "EN AJUSTES", color: "#ff3ea5", desc: "ya jugado y con cambios, todavía se mueve" },
-    final:  { texto: "VERSIÓN FINAL", color: "#ffd61a", desc: "la lista ya está prácticamente cerrada" }
+    final:  { texto: "VERSIÓN FINAL", color: "#ffd61a", desc: "la lista ya está prácticamente para servir" },
+    guardado: { texto: "GUARDADO", color: "#a9b1d6", desc: "a la refri tal cual, ya no lo sigo probando" }
   };
   function estrella(etapa) {
     var c = ETAPAS[etapa].color, P = "M12 1C12.9 8 16 11.1 23 12C16 12.9 12.9 16 12 23C11.1 16 8 12.9 1 12C8 11.1 11.1 8 12 1Z";
     var relleno = etapa === "final" ? '<path d="' + P + '" fill="' + c + '"/>'
       : etapa === "ajuste" ? '<path d="M12 1C11.1 8 8 11.1 1 12C8 12.9 11.1 16 12 23Z" fill="' + c + '"/>' : "";
     return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' + relleno +
-      '<path d="' + P + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/></svg>';
+      '<path d="' + P + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"' + (etapa === "guardado" ? ' stroke-dasharray="3 2.5"' : "") + '/></svg>';
   }
 
   function crear(etq, clase, texto) {
@@ -199,9 +200,10 @@
     var et = ETAPAS[mz.etapa] ? mz.etapa : "";
     if (et) {
       var chip = crear("span", "etapa"); chip.innerHTML = estrella(et); chip.appendChild(document.createTextNode(ETAPAS[et].texto));
-      chip.style.color = ETAPAS[et].color; chip.title = ETAPAS[et].desc; sum.appendChild(chip);
+      chip.style.color = ETAPAS[et].color; chip.title = ETAPAS[et].desc;
     }
     var cu = crear("div", "cuenta");
+    if (et) cu.appendChild(chip);
     cu.appendChild(crear("span", null, "POKÉMON " + suma(s.pokemon)));
     cu.appendChild(crear("span", null, "ENTRENADOR " + suma(s.entrenador)));
     cu.appendChild(crear("span", null, "ENERGÍA " + suma(s.energia)));
