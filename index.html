@@ -61,9 +61,6 @@
   .cuenta span.mal { background: rgba(255,62,165,.25); color: #ffb3d9; }
   .etapa { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 3px 10px 3px 7px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; }
   .etapa svg { flex: none; }
-  .leyenda { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; margin: -8px 0 22px; font-size: 13px; color: rgba(255,255,255,.6); }
-  .leyenda > span { display: inline-flex; align-items: center; gap: 6px; }
-  .leyenda b { letter-spacing: 1px; }
   .lleva { flex: 1 1 100%; margin: -4px 0 0 36px; font-size: 14px; color: var(--oro); }
 
   .cuerpo { padding: 0 22px 22px; }
@@ -96,14 +93,13 @@
     <img src="logo.png" alt="">
     <div>
       <h1>REPERTORIO <span>ROGUE</span></h1>
-      <p>Los mazos que cocina <a href="https://www.twitch.tv/karuko_69">karuko_69</a> en Pokémon TCG Live</p>
+      <p>Los mazos que arma <a href="https://www.twitch.tv/karuko_69">karuko_69</a> en Pokémon TCG Live</p>
     </div>
   </header>
   <div class="buscador">
     <input id="buscar" type="search" placeholder="Busca un mazo o una carta…" autocomplete="off">
     <span id="cuantos"></span>
   </div>
-  <div class="leyenda" id="leyenda" hidden></div>
   <div id="mazos"></div>
   <p id="nada" hidden>Ningún mazo lleva eso todavía.</p>
   <footer>Listas en formato de Pokémon TCG Live · se copian y se importan directo en el juego<span id="dueno" hidden> · <a href="agregar.html">Agregar mazo</a></span></footer>
@@ -116,11 +112,12 @@
   var COLORES = { G: "#7ddc5a", R: "#ff7a45", W: "#4fb8ff", L: "#ffd61a", P: "#c58bff", F: "#e39a55", D: "#7f8aa8", M: "#c3ccd8" };
 
   // Etiquetas de avance del mazo: la estrella de 4 puntas se va llenando
+  // (al pasar el mouse sobre la etiqueta sale su descripción)
   var ETAPAS = {
-    prueba: { texto: "CRUDO", color: "#8fd9ff", desc: "recién armado, casi sin probar" },
-    ajuste: { texto: "COCINANDO", color: "#ff3ea5", desc: "ya jugado y con cambios, todavía se mueve" },
-    final:  { texto: "LISTO", color: "#ffd61a", desc: "la lista ya está prácticamente cerrada" },
-    guardado: { texto: "GUARDADO", color: "#a9b1d6", desc: "a la refri tal cual, ya no lo sigo probando" }
+    prueba: { texto: "NUEVO", color: "#8fd9ff", desc: "recién armado, casi sin probar" },
+    ajuste: { texto: "EN AJUSTE", color: "#ff3ea5", desc: "ya jugado y con cambios, todavía se mueve" },
+    final:  { texto: "FINAL", color: "#ffd61a", desc: "la lista ya está prácticamente cerrada" },
+    guardado: { texto: "ARCHIVADO", color: "#a9b1d6", desc: "lo dejo tal cual, ya no lo sigo probando" }
   };
   function estrella(etapa) {
     var c = ETAPAS[etapa].color, P = "M12 1C12.9 8 16 11.1 23 12C16 12.9 12.9 16 12 23C11.1 16 8 12.9 1 12C8 11.1 11.1 8 12 1Z";
@@ -137,7 +134,7 @@
     return e;
   }
   // minúsculas y sin tildes, para comparar ("pokemon" encuentra "Pokémon")
-  function plano(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function plano(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function slug(s) { return plano(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 
   // Lee el texto exportado por TCG Live y lo separa en Pokémon / Entrenador / Energía.
@@ -228,16 +225,6 @@
     cuerpo.appendChild(cols); caja.appendChild(cuerpo); marco.appendChild(caja); cont.appendChild(marco);
     fichas.push({ marco: marco, lleva: lleva, filas: filas, clave: plano(mz.nombre + " " + (mz.nota || "") + " " + (et ? ETAPAS[et].texto : "")) });
   });
-
-  // Leyenda de las etiquetas (solo si algún mazo lleva una)
-  if (MAZOS.some(function (m) { return ETAPAS[m.etapa]; })) {
-    var ley = document.getElementById("leyenda"); ley.hidden = false;
-    Object.keys(ETAPAS).forEach(function (k) {
-      var it = crear("span"); it.innerHTML = estrella(k);
-      var b = crear("b", null, ETAPAS[k].texto); b.style.color = ETAPAS[k].color;
-      it.appendChild(b); it.appendChild(document.createTextNode(" " + ETAPAS[k].desc)); ley.appendChild(it);
-    });
-  }
 
   // Buscador: encuentra por nombre del mazo (o su nota) y por cartas que lleva
   var buscar = document.getElementById("buscar"), cuantos = document.getElementById("cuantos"), nada = document.getElementById("nada");
